@@ -1,74 +1,93 @@
-**Section 1 C'est quoi le SOA ?**
+# DNS : Analyse des champs du record SOA et bonnes pratiques
 
-# C'est quoi le SOA : 
+## Section 1 : Qu'est-ce que le SOA ?
 
-Le SOA (Start Of Authority), est un type d'enregistrement de ressource qui fournit des informations faisant autorité sur une zone DNS. Celui-ci contient des informations importantes sur un domaine sur lequel il en est responsable.
+Le SOA (Start Of Authority) est un type d'enregistrement de ressource qui fournit des informations faisant autorité sur une zone DNS. Il contient des informations importantes sur un domaine dont il est responsable.
 
-## Informations qu'il pourrait fournir : 
+### Informations fournies par le SOA :
 
-— Adresse mail de l'administrateur.
-- Date de la dernière mise à jour du serveur.
-- Temps que le serveur doit attendre entre chaque rafraichissement.
+- Adresse mail de l'administrateur
+- Date de la dernière mise à jour du serveur
+- Temps que le serveur doit attendre entre chaque rafraîchissement
+- Et d'autres paramètres critiques pour la gestion de la zone
 
-## Où se place généralement un SOA ? 
+### Placement d'un record SOA
 
-En règle générale, le SOA se place en haut d'un fichier de zone, et contient différents champs : 
+En règle générale, le SOA se place en haut d'un fichier de zone, et doit être unique dans celle-ci. Il contient différents champs structurés.
 
-# Example of an SOA record: (Cloudflare)
+### Exemple d'un record SOA (Cloudflare)
 
-| Field | Value |
-|-------|-------|
-| name | example.com |
-| record type | SOA |
-| MNAME | ns.primaryserver.com |
-| RNAME | admin.example.com |
-| SERIAL | 1111111111 |
-| REFRESH | 86400 |
-| RETRY | 7200 |
-| EXPIRE | 4000000 |
-| TTL | 11200 |
+| Field | Value | Description |
+|-------|-------|-------------|
+| name | example.com | Nom du domaine de la zone DNS concernée |
+| record type | SOA | Type d'enregistrement DNS (Start of Authority) |
+| MNAME | ns.primaryserver.com | Serveur DNS primaire faisant autorité pour cette zone |
+| RNAME | admin.example.com | Email de l'administrateur (notation sans @ : admin@example.com) |
+| SERIAL | 1111111111 | Numéro de version incrémenté à chaque modification de la zone |
+| REFRESH | 86400 | Intervalle en secondes auquel les serveurs secondaires vérifient les mises à jour |
+| RETRY | 7200 | Intervalle en secondes pour réessayer en cas d'échec de rafraîchissement |
+| EXPIRE | 4000000 | Durée en secondes après laquelle les données sont considérées obsolètes si le serveur primaire est inaccessible |
+| TTL | 11200 | Durée en secondes de mise en cache négative (NXDOMAIN) selon la RFC 2308 |
 
-### Explication des différents champs : 
+## Les enregistrements de ressources DNS
 
-1) _name_ valeur : _example.com_ Champ qui représente le nom du domaine de la zone DNS concerné.
-2) _record type_ valeur : _SOA_ Type d'enregistrement DNS.
-3) _MNAME_ valeur : _ns.primaryserver.com_ Serveur DNS primaire faisant authorité sur la zone. 
-4) _RNAME_ valeur : _admin.example.com_ Email de l'administrateur de la zone (Pourquoi pas de @ voir section Bonnes Pratiques).
-5) _SERIAL_ valeur : _1111111111_ Numéro de la version du fichier (Attention à incrémenter à chaque modification).
-6) _REFRESH_ valeur : _86400_ Intervalle de temps (en seconde) entre les vérifications de mise à jour du serveur secondaire.
-7) _RETRY_ valeur : _7200_ Intervalle de temps (en seconde) entre les rafraichissements en cas d'échec.
-8) _EXPIRE_ valeur : _4000000_ Durée en seconde après lesquelles les données sont considérées comme obsolète si le serveur primaire est inaccessible.
-9) _TTL_ valeur : _11200_ Durée en seconde de mise en cache négatif (NXDOMAIN).
+### Définition d'un enregistrement de ressources
 
+Un enregistrement de ressources est une entrée dans un fichier de base de données DNS. Cette entrée contient différentes informations telles que :
 
-# Comprendre les enregistrements des ressources DNS : 
+- **Nom** : Premier champ dans l'entrée, il ne peut pas être *NULL*. Si le champ est laissé vide, le nom prendra celui de la dernière ressource.
+- **Durée de vie (TTL)** : Spécifie la durée de validité de l'enregistrement dans le cache. S'il n'est pas précisé, il prendra la valeur par défaut.
+- **Classe d'adresse** : Généralement "IN" pour Internet.
+- **Type d'enregistrement** : Définit le type de données (A, CNAME, MX, etc.).
+- **Données spécifiques** : Dépend du type d'enregistrement.
 
-## Tout d'abord, qu'est-ce qu'un enregistrement de ressources ? 
+Toutes ces données sont organisées de manière hiérarchique et constituent le système de noms de domaine (DNS).
 
-C'est une entrée dans un fichier de base de donnée DNS. Cette entrée contient différentes informations telles que : 
+### Format standard d'un enregistrement de ressource
 
-- Nom : 1er champ dans l'entrée, il ne peut pas être * NULL *, si le champ est laissé vide, le nom prendra celui de la dernière ressource.
-- D'une durée de vie (TTL) : Il spécifie la durée de l'enregistrement, s'il n'est pas précisé, il prendra la valeur par défaut.
-- D'un type de donnée spécifique.
+`{name} {ttl} addr-class type-enregistrement données-spécifiques`
 
-Toutes ces données formes sont organisées de manière hiérarchique et constituent le système de nom de domaine (DNS).
+### Types d'enregistrements de ressources courants
 
-Le format d'enregistrement de ressource standard : 
+| Type d'enregistrement | Description |
+|----------------------|-------------|
+| A (Adresse) | Mappe les noms d'hôtes aux adresses IP |
+| CNAME (nom canonique) | Définit un alias d'hôte |
+| MX (échange de courrier) | Identifie où envoyer le courrier pour un nom de domaine donné |
+| NS (serveur de noms) | Identifie les serveurs de noms pour un domaine |
+| PTR (Pointeur) | Mappe les adresses IP aux noms d'hôtes |
+| SOA (Début d'autorité) | Indique qu'un serveur de noms est la meilleure source d'informations pour les données d'une zone ; définit les paramètres par défaut d'une zone |
 
-`{name} {ttl} addr-class type d'enregistrement données spécifiques à l'enregistrement`.
+## Importance du SOA dans la hiérarchie DNS : 
 
-## Type d'enregistrement de ressources : (https://techdocs.f5.com/ + Claude pour mise en forme)
-
-| Type d'enregistrement de ressource | Description |
-|-----------------------------------|-------------|
-| A (Adresse) | Mappe les noms d'hôtes aux adresses IP. |
-| CNAME (nom canonique) | Définit un alias d'hôte. |
-| MX (échange de courrier) | Identifie où envoyer le courrier pour un nom de domaine donné. |
-| NS (serveur de noms) | Identifie les serveurs de noms pour un domaine. |
-| PTR (Pointeur) | Mappe les adresses IP aux noms d'hôtes. |
-| SOA (Début d'autorité) | Indique qu'un serveur de noms est la meilleure source d'informations pour les données d'une zone ; définit les paramètres par défaut d'une zone. |
+L'enregistrement SOA est essentielle dans la gestion est la propagation d'un DNS efficace. Il cordonne, les transferts de zone entre les différents serveurs DNS. Il garantit également la fiabilité et la cohérence sur tous les réseaux. Pour de bonnes performances et une superbe stabilité sur votre infrastructure DNS, une bonne mise en place et compréhension du SOA est indispensable.
 
 
+## Représentation du SOA sur le vps de l'Ephec : 
+
+Notre serveur VPS possède un SOA définit dans notre zone DNS : 
+
+Utilisation de la commande `dig SOA l2-10.ephec-ti.be +short` afin d'obtenir l'enregistrement SOA seulement avec les informations essentielles.
+
+<img width="580" alt="image" src="https://github.com/user-attachments/assets/de47c442-b5b1-4c7b-8391-57a2aa79b22d" />
+
+Utilisation de la commande `dig @8.8.8.8 SOA l2-10.ephec-ti.be` dans le but d'obtenir l'enregistrement SOA mais en utilisant le DNS de Google.
+
+<img width="929" alt="image" src="https://github.com/user-attachments/assets/df25e391-3a7a-4fca-a39c-3739a1014434" />
+
+Plusieurs Informations : 
+
+- `Statut : NOERROR` : indique que la requête a bien abouti.
+- `Query: 1, Answer: 1` : Indique qu'il y a eu 1 requête et 1 réponse.
+- `udp: 512` : Taille des paquets UDP.
+- `;; QUESTION SECTION:
+;l2-10.ephec-ti.be. IN SOA` : Questionnement au SOA 
+- `;; ANSWER SECTION:
+l2-10.ephec-ti.be. 3600 IN SOA ns.l2-10.ephec-ti.be. admin.l2-10.ephec-ti.be. 2025040712 3600 1800 604800 86400` : Réponses au SOA. 
+
+On peut également voir l'implémentation du SOA dans notre fichier de zone : 
+
+<img width="513" alt="image" src="https://github.com/user-attachments/assets/d1e08eee-7a0c-4cfd-bc93-1dcaf1fee419" />
 
 
 
@@ -76,10 +95,12 @@ Le format d'enregistrement de ressource standard :
 
 
 
-**Section 3 : Sources ** 
+**Section 3 : Sources** 
  
 # Différentes source utilisée : 
 
+- Claude : Mise en forme de la page après son écriture.
 - https://www.cloudflare.com/learning/dns/dns-records/dns-soa-record/
 - https://fr.wikipedia.org/wiki/SOA_Resource_Record
 - https://techdocs.f5.com/kb/en-us/archived_products/3-dns/manuals/product/3dns4_5ref/3dns_resourcerecs.html
+- https://www.cloudns.net/wiki/article/17/
