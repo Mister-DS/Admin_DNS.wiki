@@ -60,12 +60,12 @@ Toutes ces données sont organisées de manière hiérarchique et constituent le
 
 ## Importance du SOA dans la hiérarchie DNS : 
 
-L'enregistrement SOA est essentielle dans la gestion est la propagation d'un DNS efficace. Il cordonne, les transferts de zone entre les différents serveurs DNS. Il garantit également la fiabilité et la cohérence sur tous les réseaux. Pour de bonnes performances et une superbe stabilité sur votre infrastructure DNS, une bonne mise en place et compréhension du SOA est indispensable.
+L'enregistrement SOA est essentiel dans la gestion et la propagation d'un DNS efficace. Il coordonne les transferts de zone entre les différents serveurs DNS. Il garantit également la fiabilité et la cohérence sur tous les réseaux. Pour de bonnes performances et une excellente stabilité de votre infrastructure DNS, une bonne mise en place et compréhension du SOA est indispensable.
 
 
-## Représentation du SOA sur le vps de l'Ephec : 
+## Représentation du SOA sur le VPS de l'Ephec : 
 
-Notre serveur VPS possède un SOA définit dans notre zone DNS : 
+Notre serveur VPS possède un SOA défini dans notre zone DNS : 
 
 Utilisation de la commande `dig SOA l2-10.ephec-ti.be +short` afin d'obtenir l'enregistrement SOA seulement avec les informations essentielles.
 
@@ -75,7 +75,7 @@ Utilisation de la commande `dig @8.8.8.8 SOA l2-10.ephec-ti.be` dans le but d'ob
 
 <img width="929" alt="image" src="https://github.com/user-attachments/assets/df25e391-3a7a-4fca-a39c-3739a1014434" />
 
-Plusieurs Informations : 
+Plusieurs informations : 
 
 - `Statut : NOERROR` : indique que la requête a bien abouti.
 - `Query: 1, Answer: 1` : Indique qu'il y a eu 1 requête et 1 réponse.
@@ -85,40 +85,61 @@ Plusieurs Informations :
 - `;; ANSWER SECTION:
 l2-10.ephec-ti.be. 3600 IN SOA ns.l2-10.ephec-ti.be. admin.l2-10.ephec-ti.be. 2025040712 3600 1800 604800 86400` : Réponses au SOA. 
 
-On peut également voir l'implémentation du SOA dans notre fichier de zone : 
+On peut également voir l'implémentation du SOA dans notre fichier de zone : 
 
 <img width="513" alt="image" src="https://github.com/user-attachments/assets/d1e08eee-7a0c-4cfd-bc93-1dcaf1fee419" />
 
 
 
-**Section 2 : Bonnes Pratiques**
+## Section 2 : Bonnes Pratiques
 
-# Pourquoi les bonnes pratiques sont-elles importantes ? 
+### Pourquoi les bonnes pratiques sont-elles importantes ? 
 
-Tout d'abord, le SOA est un élément essentiel dans notre zone DNS. Une bonne maitrise et un SOA bien organisé permet de garantir la performance, la fiabilité et la sécurité de votre zone DNS.
+Tout d'abord, le SOA est un élément essentiel dans notre zone DNS. Une bonne maîtrise et un SOA bien organisé permettent de garantir la performance, la fiabilité et la sécurité de votre zone DNS.
 
 Les bonnes pratiques sont importantes dans différents domaines tels que : 
 
-- La résilience : Permet aux services de continuer en cas de panne temporaire.
-- Les performances : Un SOA bien configuré, assure de grandes performances. 
-- La cohérence : Permet aux potentiels serveurs secondaires de resté synchronisé.
-- La sécurité : Un SOA bien défini assure une certaine sécurité contre de potentielles attaques.
+- **La résilience** : Permet aux services de continuer en cas de panne temporaire.
+- **Les performances** : Un SOA bien configuré assure de grandes performances. 
+- **La cohérence** : Permet aux potentiels serveurs secondaires de rester synchronisés.
+- **La sécurité** : Un SOA bien défini assure une certaine protection contre de potentielles attaques.
 
 Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ : 
 
 | Champ | Description | Valeur recommandée |
 |-------|-------------|-------------------|
 | MNAME | Serveur DNS primaire faisant autorité | FQDN du serveur primaire opérationnel |
-| RNAME | Email du responsable technique | Format : admin.example.com (pour admin@example.com) |
-| SERIAL | Version du fichier de zone | Format : YYYYMMDDnn (année-mois-jour-révision) |
-| REFRESH | Intervalle de vérification des mises à jour | Zones stables : 86400s (24h)<br>Zones dynamiques : 3600-7200s (1-2h) |
+| RNAME | Email du responsable technique | Format : admin.example.com (pour admin@example.com, pas d'@ dans le SOA) |
+| SERIAL | Version du fichier de zone | Format : YYYYMMDDnn (année-mois-jour-révision) |
+| REFRESH | Intervalle de vérification des mises à jour | Zones stables : 86400s (24h)<br>Zones dynamiques : 3600-7200s (1-2h) |
 | RETRY | Intervalle de réessai après échec | 7200s (2h) ou 1/3 du REFRESH |
 | EXPIRE | Durée avant obsolescence des données | 3600000s (1000h ≈ 41 jours) |
 | MINIMUM TTL | Durée de mise en cache négative | 172800s (48h) ou 3600s (1h) pour zones dynamiques |
 
-**Section 3 : Sources** 
+## Conclusion 
+
+En conclusion, le SOA est vraiment très utile dans notre zone DNS, car il permet la communication, la synchronisation entre les serveurs, ainsi que la sécurité et la fiabilité. Une bonne compréhension du SOA et la mise en place des bonnes pratiques permet d'avoir de bonnes performances tout en maintenant la stabilité.
+
+## Annexe : Utilisation de l'IA dans la réalisation de ce travail
+
+Dans ce travail, j'ai utilisé l'IA claude pour différentes raisons que je vais vous décrire : 
+
+#### Structuration du contenu 
+
+- Il m'a aidé dans l'organisation de mes tableaux et des titres github ainsi que la page.
+
+#### Amélioration linguistique
+
+- Il m'a également aidé dans la reformulation de certaines phrases 
+- Correction de la grammaire et de l'orthographe
+
+#### Analyse et synthèse
+
+- Grâce à claude, il m'a permis d'analyser ou corriger ma synthèse afin de proposer de potentielles améliorations. 
+
+## Section 3 : Sources 
  
-# Différentes source utilisée : 
+### Différentes sources utilisées : 
 
 - Claude : Mise en forme de la page après son écriture.
 - https://www.cloudflare.com/learning/dns/dns-records/dns-soa-record/
