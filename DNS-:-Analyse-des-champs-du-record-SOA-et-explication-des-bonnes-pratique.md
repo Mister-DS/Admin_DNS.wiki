@@ -109,9 +109,9 @@ Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ :
 | Champ | Description | Valeur recommandée |
 |-------|-------------|-------------------|
 | MNAME | Serveur DNS primaire faisant autorité | FQDN du serveur primaire opérationnel |
-| RNAME | Email du responsable technique | Format: admin.example.com (pour admin@example.com) |
-| SERIAL | Version du fichier de zone | Format: YYYYMMDDnn (année-mois-jour-révision) |
-| REFRESH | Intervalle de vérification des mises à jour | Zones stables: 86400s (24h)<br>Zones dynamiques: 3600-7200s (1-2h) |
+| RNAME | Email du responsable technique | Format : admin.example.com (pour admin@example.com) |
+| SERIAL | Version du fichier de zone | Format : YYYYMMDDnn (année-mois-jour-révision) |
+| REFRESH | Intervalle de vérification des mises à jour | Zones stables : 86400s (24h)<br>Zones dynamiques : 3600-7200s (1-2h) |
 | RETRY | Intervalle de réessai après échec | 7200s (2h) ou 1/3 du REFRESH |
 | EXPIRE | Durée avant obsolescence des données | 3600000s (1000h ≈ 41 jours) |
 | MINIMUM TTL | Durée de mise en cache négative | 172800s (48h) ou 3600s (1h) pour zones dynamiques |
@@ -126,3 +126,4 @@ Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ :
 - https://techdocs.f5.com/kb/en-us/archived_products/3-dns/manuals/product/3dns4_5ref/3dns_resourcerecs.html
 - https://www.cloudns.net/wiki/article/17/
 - https://bind9.readthedocs.io/en/v9.20.8/
+- https://www.ripe.net/publications/docs/ripe-203/
