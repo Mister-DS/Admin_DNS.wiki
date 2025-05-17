@@ -49,14 +49,14 @@ Toutes ces données sont organisées de manière hiérarchique et constituent le
 
 ### Types d'enregistrements de ressources courants
 
-| Type d'enregistrement | Description |
-|----------------------|-------------|
-| A (Adresse) | Mappe les noms d'hôtes aux adresses IP |
-| CNAME (nom canonique) | Définit un alias d'hôte |
-| MX (échange de courrier) | Identifie où envoyer le courrier pour un nom de domaine donné |
-| NS (serveur de noms) | Identifie les serveurs de noms pour un domaine |
-| PTR (Pointeur) | Mappe les adresses IP aux noms d'hôtes |
-| SOA (Début d'autorité) | Indique qu'un serveur de noms est la meilleure source d'informations pour les données d'une zone ; définit les paramètres par défaut d'une zone |
+| Type d'enregistrement | Description | Exemple |
+|----------------------|-------------|---------|
+| A (Adresse) | Mappe les noms d'hôtes aux adresses IP | `example.com. IN A 192.168.1.1` |
+| CNAME (nom canonique) | Définit un alias d'hôte | `www.example.com. IN CNAME example.com.` |
+| MX (échange de courrier) | Identifie où envoyer le courrier pour un nom de domaine donné | `example.com. IN MX 10 mail.example.com.` |
+| NS (serveur de noms) | Identifie les serveurs de noms pour un domaine | `example.com. IN NS ns1.example.com.` |
+| PTR (Pointeur) | Mappe les adresses IP aux noms d'hôtes | `1.1.168.192.in-addr.arpa. IN PTR example.com.` |
+| SOA (Début d'autorité) | Indique qu'un serveur de noms est la meilleure source d'informations pour les données d'une zone | `example.com. IN SOA ns1.example.com. admin.example.com. (`<br>`2023050101 ; serial`<br>`86400      ; refresh (1 day)`<br>`7200       ; retry (2 hours)`<br>`3600000    ; expire (41 days)`<br>`172800     ; minimum (2 days)`<br>`)` |
 
 ## Importance du SOA dans la hiérarchie DNS : 
 
@@ -120,6 +120,18 @@ Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ :
 
 En conclusion, le SOA est vraiment très utile dans notre zone DNS, car il permet la communication, la synchronisation entre les serveurs, ainsi que la sécurité et la fiabilité. Une bonne compréhension du SOA et la mise en place des bonnes pratiques permet d'avoir de bonnes performances tout en maintenant la stabilité.
 
+## Section 3 : Sources 
+ 
+### Différentes sources utilisées : 
+
+- Claude : Mise en forme de la page après son écriture.
+- https://www.cloudflare.com/learning/dns/dns-records/dns-soa-record/
+- https://fr.wikipedia.org/wiki/SOA_Resource_Record
+- https://techdocs.f5.com/kb/en-us/archived_products/3-dns/manuals/product/3dns4_5ref/3dns_resourcerecs.html
+- https://www.cloudns.net/wiki/article/17/
+- https://bind9.readthedocs.io/en/v9.20.8/
+- https://www.ripe.net/publications/docs/ripe-203/
+
 ## Annexe : Utilisation de l'IA dans la réalisation de ce travail
 
 Dans ce travail, j'ai utilisé l'IA claude pour différentes raisons que je vais vous décrire : 
@@ -136,15 +148,3 @@ Dans ce travail, j'ai utilisé l'IA claude pour différentes raisons que je vais
 #### Analyse et synthèse
 
 - Grâce à claude, il m'a permis d'analyser ou corriger ma synthèse afin de proposer de potentielles améliorations. 
-
-## Section 3 : Sources 
- 
-### Différentes sources utilisées : 
-
-- Claude : Mise en forme de la page après son écriture.
-- https://www.cloudflare.com/learning/dns/dns-records/dns-soa-record/
-- https://fr.wikipedia.org/wiki/SOA_Resource_Record
-- https://techdocs.f5.com/kb/en-us/archived_products/3-dns/manuals/product/3dns4_5ref/3dns_resourcerecs.html
-- https://www.cloudns.net/wiki/article/17/
-- https://bind9.readthedocs.io/en/v9.20.8/
-- https://www.ripe.net/publications/docs/ripe-203/
