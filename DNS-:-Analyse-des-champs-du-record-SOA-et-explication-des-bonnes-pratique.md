@@ -106,15 +106,15 @@ Les bonnes pratiques sont importantes dans différents domaines tels que :
 
 Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ : 
 
-| Champ | Description | Valeur recommandée | Source |
-|-------|-------------|-------------------|--------|
-| MNAME | Serveur DNS primaire faisant autorité | FQDN du serveur primaire opérationnel | [RFC 1035, Section 3.3.13](https://www.ietf.org/rfc/rfc1035.txt) |
-| RNAME | Email du responsable technique | Format: admin.example.com (pour admin@example.com) | [RFC 2142, Section 2](https://www.ietf.org/rfc/rfc2142.txt) |
-| SERIAL | Version du fichier de zone | Format: YYYYMMDDnn (année-mois-jour-révision) | [RFC 1912, Section 2.2](https://www.ietf.org/rfc/rfc1912.txt) |
-| REFRESH | Intervalle de vérification des mises à jour | Zones stables: 86400s (24h)<br>Zones dynamiques: 3600-7200s (1-2h) | [RIPE-203](https://www.ripe.net/publications/docs/ripe-203) |
-| RETRY | Intervalle de réessai après échec | 7200s (2h) ou 1/3 du REFRESH | [RIPE-203](https://www.ripe.net/publications/docs/ripe-203) |
-| EXPIRE | Durée avant obsolescence des données | 3600000s (1000h ≈ 41 jours) | [RIPE-203](https://www.ripe.net/publications/docs/ripe-203) |
-| MINIMUM TTL | Durée de mise en cache négative | 172800s (48h) ou 3600s (1h) pour zones dynamiques | [RFC 2308, Section 4](https://www.ietf.org/rfc/rfc2308.txt) |
+| Champ | Description | Valeur recommandée |
+|-------|-------------|-------------------|
+| MNAME | Serveur DNS primaire faisant autorité | FQDN du serveur primaire opérationnel |
+| RNAME | Email du responsable technique | Format: admin.example.com (pour admin@example.com) |
+| SERIAL | Version du fichier de zone | Format: YYYYMMDDnn (année-mois-jour-révision) |
+| REFRESH | Intervalle de vérification des mises à jour | Zones stables: 86400s (24h)<br>Zones dynamiques: 3600-7200s (1-2h) |
+| RETRY | Intervalle de réessai après échec | 7200s (2h) ou 1/3 du REFRESH |
+| EXPIRE | Durée avant obsolescence des données | 3600000s (1000h ≈ 41 jours) |
+| MINIMUM TTL | Durée de mise en cache négative | 172800s (48h) ou 3600s (1h) pour zones dynamiques |
 
 **Section 3 : Sources** 
  
