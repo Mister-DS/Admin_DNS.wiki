@@ -93,7 +93,28 @@ On peut également voir l'implémentation du SOA dans notre fichier de zone :
 
 **Section 2 : Bonnes Pratiques**
 
+# Pourquoi les bonnes pratiques sont-elles importantes ? 
 
+Tout d'abord, le SOA est un élément essentiel dans notre zone DNS. Une bonne maitrise et un SOA bien organisé permet de garantir la performance, la fiabilité et la sécurité de votre zone DNS.
+
+Les bonnes pratiques sont importantes dans différents domaines tels que : 
+
+- La résilience : Permet aux services de continuer en cas de panne temporaire.
+- Les performances : Un SOA bien configuré, assure de grandes performances. 
+- La cohérence : Permet aux potentiels serveurs secondaires de resté synchronisé.
+- La sécurité : Un SOA bien défini assure une certaine sécurité contre de potentielles attaques.
+
+Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ : 
+
+| Champ | Description | Valeur recommandée | Source |
+|-------|-------------|-------------------|--------|
+| MNAME | Serveur DNS primaire faisant autorité | FQDN du serveur primaire opérationnel | [RFC 1912, Section 2.2](https://datatracker.ietf.org/doc/html/rfc1912) |
+| RNAME | Email du responsable technique | Format: admin.example.com (pour admin@example.com) | [RFC 2142](https://datatracker.ietf.org/doc/html/rfc2142) |
+| SERIAL | Version du fichier de zone | Format: YYYYMMDDnn (année-mois-jour-révision) | [RFC 1912, Section 2.2](https://datatracker.ietf.org/doc/html/rfc1912) |
+| REFRESH | Intervalle de vérification des mises à jour | Zones stables: 86400s (24h)<br>Zones dynamiques: 3600-7200s (1-2h) | [RIPE-203](https://www.ripe.net/publications/docs/ripe-203) |
+| RETRY | Intervalle de réessai après échec | 7200s (2h) ou 1/3 du REFRESH | [RIPE-203](https://www.ripe.net/publications/docs/ripe-203) |
+| EXPIRE | Durée avant obsolescence des données | 3600000s (1000h ≈ 41 jours) | [RIPE-203](https://www.ripe.net/publications/docs/ripe-203) |
+| MINIMUM TTL | Durée de mise en cache négative | 172800s (48h) ou 3600s (1h) pour zones dynamiques | [RFC 2308, Section 4](https://datatracker.ietf.org/doc/html/rfc2308) |
 
 **Section 3 : Sources** 
  
@@ -104,3 +125,4 @@ On peut également voir l'implémentation du SOA dans notre fichier de zone :
 - https://fr.wikipedia.org/wiki/SOA_Resource_Record
 - https://techdocs.f5.com/kb/en-us/archived_products/3-dns/manuals/product/3dns4_5ref/3dns_resourcerecs.html
 - https://www.cloudns.net/wiki/article/17/
+- https://bind9.readthedocs.io/en/v9.20.8/
