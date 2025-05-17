@@ -89,35 +89,6 @@ Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ :
 | EXPIRE | Durée avant obsolescence des données | 3600000s (1000h ≈ 41 jours) |
 | MINIMUM TTL | Durée de mise en cache négative | 172800s (48h) ou 3600s (1h) pour zones dynamiques |
 
-## Les enregistrements de ressources DNS (Bonus)
-
-### Définition d'un enregistrement de ressources
-
-Un enregistrement de ressources est une entrée dans un fichier de base de données DNS. Cette entrée contient différentes informations telles que :
-
-- **Nom** : Premier champ dans l'entrée, il ne peut pas être *NULL*. Si le champ est laissé vide, le nom prendra celui de la dernière ressource.
-- **Durée de vie (TTL)** : Spécifie la durée de validité de l'enregistrement dans le cache. S'il n'est pas précisé, il prendra la valeur par défaut.
-- **Classe d'adresse** : Généralement "IN" pour Internet.
-- **Type d'enregistrement** : Définit le type de données (A, CNAME, MX, etc.).
-- **Données spécifiques** : Dépend du type d'enregistrement.
-
-Toutes ces données sont organisées de manière hiérarchique et constituent le système de noms de domaine (DNS).
-
-### Format standard d'un enregistrement de ressource
-
-`{name} {ttl} addr-class type-enregistrement données-spécifiques`
-
-### Types d'enregistrements de ressources courants
-
-| Type d'enregistrement | Description | Exemple |
-|----------------------|-------------|---------|
-| A (Adresse) | Mappe les noms d'hôtes aux adresses IP | `example.com. IN A 192.168.1.1` |
-| CNAME (nom canonique) | Définit un alias d'hôte | `www.example.com. IN CNAME example.com.` |
-| MX (échange de courrier) | Identifie où envoyer le courrier pour un nom de domaine donné | `example.com. IN MX 10 mail.example.com.` |
-| NS (serveur de noms) | Identifie les serveurs de noms pour un domaine | `example.com. IN NS ns1.example.com.` |
-| PTR (Pointeur) | Mappe les adresses IP aux noms d'hôtes | `1.1.168.192.in-addr.arpa. IN PTR example.com.` |
-| SOA (Début d'autorité) | Indique qu'un serveur de noms est la meilleure source d'informations pour les données d'une zone | `example.com. IN SOA ns1.example.com. admin.example.com. (`<br>`2023050101 ; serial`<br>`86400      ; refresh (1 day)`<br>`7200       ; retry (2 hours)`<br>`3600000    ; expire (41 days)`<br>`172800     ; minimum (2 days)`<br>`)` |
-
 ## Conclusion 
 
 En conclusion, le SOA est vraiment très utile dans notre zone DNS, car il permet la communication, la synchronisation entre les serveurs, ainsi que la sécurité et la fiabilité. Une bonne compréhension du SOA et la mise en place des bonnes pratiques permet d'avoir de bonnes performances tout en maintenant la stabilité.
