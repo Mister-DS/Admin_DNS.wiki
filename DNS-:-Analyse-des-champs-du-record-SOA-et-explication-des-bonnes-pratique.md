@@ -1,6 +1,6 @@
 # DNS : Analyse des champs du record SOA et bonnes pratiques
 
-Rédiger par : Dierickx Simon 
+Rédigé par : Dierickx Simon 
 Date de création : 17/05/2025
 
 ## Section 1 : Qu'est-ce que le SOA ?
@@ -88,9 +88,52 @@ Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ :
 | RNAME | Email du responsable technique | Format : admin.example.com (pour admin@example.com, pas d'@ dans le SOA) |
 | SERIAL | Version du fichier de zone | Format : YYYYMMDDnn (année-mois-jour-révision) |
 | REFRESH | Intervalle de vérification des mises à jour | Zones stables : 86400s (24h)<br>Zones dynamiques : 3600-7200s (1-2h) |
-| RETRY | Intervalle de réessai après échec | 7200s (2h) ou 1/3 du REFRESH |
+| RETRY | Intervalle de réessaie après échec | 7200s (2h) ou 1/3 du REFRESH |
 | EXPIRE | Durée avant obsolescence des données | 3600000s (1000h ≈ 41 jours) |
 | MINIMUM TTL | Durée de mise en cache négative | 172800s (48h) ou 3600s (1h) pour zones dynamiques |
+
+
+## Exemple de mauvaises pratiques et leurs conséquences
+
+Problème de synchronisation des serveurs secondaires : 
+Si les valeurs _REFRESH_ et _RETRY_ sont trop élevées, la charge sur les serveurs qui sont esclaves pourrait augmenter, ce qui est problématique. 
+
+Problèmes de mise en cache négative : 
+
+Tout d'abord c'est quoi la mise en cache négative ? C'est le processus par lequel un serveur DNS mémorise de manière temporaire les réponses comportant des erreurs afin d'éviter de répéter inutilement des requêtes vouées à l'échec. RFC 2308 : la durée est déterminée par le minimum entre le champ MINIMUM du SOA et le TTL de SOA lui même (https://datatracker.ietf.org/doc/html/rfc2308)
+
+Revenons au problème, le souci de la mise en cache négative, est que les enregistrements supprimés du DNS mettent beaucoup de temps à revenir à un état fonctionnel. Il n'existe pas de moyen pour vider ce cache. 
+
+## Section Bonus : 
+
+## Les enregistrements de ressources DNS
+
+### Définition d'un enregistrement de ressources
+
+Un enregistrement de ressources est une entrée dans un fichier de base de données DNS. Cette entrée contient différentes informations telles que :
+
+- **Nom** : Premier champ dans l'entrée, il ne peut pas être *NULL*. Si le champ est laissé vide, le nom prendra celui de la dernière ressource.
+- **Durée de vie (TTL)** : Spécifie la durée de validité de l'enregistrement dans le cache. S'il n'est pas précisé, il prendra la valeur par défaut.
+- **Classe d'adresse** : Généralement "IN" pour Internet.
+- **Type d'enregistrement** : Définit le type de données (A, CNAME, MX, etc.).
+- **Données spécifiques** : Dépend du type d'enregistrement.
+
+Toutes ces données sont organisées de manière hiérarchique et constituent le système de noms de domaine (DNS).
+
+### Format standard d'un enregistrement de ressource
+
+`{name} {ttl} addr-class type-enregistrement données-spécifiques`
+
+### Types d'enregistrements de ressources courants
+
+| Type d'enregistrement | Description | Exemple |
+|----------------------|-------------|---------|
+| A (Adresse) | Mappe les noms d'hôtes aux adresses IP | `example.com. IN A 192.168.1.1` |
+| CNAME (nom canonique) | Définit un alias d'hôte | `www.example.com. IN CNAME example.com.` |
+| MX (échange de courrier) | Identifie où envoyer le courrier pour un nom de domaine donné | `example.com. IN MX 10 mail.example.com.` |
+| NS (serveur de noms) | Identifie les serveurs de noms pour un domaine | `example.com. IN NS ns1.example.com.` |
+| PTR (Pointeur) | Mappe les adresses IP aux noms d'hôtes | `1.1.168.192.in-addr.arpa. IN PTR example.com.` |
+| SOA (Début d'autorité) | Indique qu'un serveur de noms est la meilleure source d'informations pour les données d'une zone | `example.com. IN SOA ns1.example.com. admin.example.com. (`<br>`2023050101 ; serial`<br>`86400      ; refresh (1 day)`<br>`7200       ; retry (2 hours)`<br>`3600000    ; expire (41 days)`<br>`172800     ; minimum (2 days)`<br>`)` |
 
 ## Conclusion 
 
@@ -107,6 +150,15 @@ En conclusion, le SOA est vraiment très utile dans notre zone DNS, car il perme
 - https://www.cloudns.net/wiki/article/17/
 - https://bind9.readthedocs.io/en/v9.20.8/
 - https://www.ripe.net/publications/docs/ripe-203/
+
+### Source RFC : 
+
+- RFC 1035 : Document qui défini le format du record SOA (https://www.ietf.org/rfc/rfc1035.txt)
+- RFC 2181 : Clarification des spécifications dns. (https://datatracker.ietf.org/doc/html/rfc2181)
+- RIPE-203 : Fournit les valeurs à utiliser pour les enregistrements SOA. (https://www.ripe.net/publications/docs/ripe-203/)
+- RFC 2308 : Explique comment fonctionne la mise en cache (https://datatracker.ietf.org/doc/html/rfc2308)
+- RFC 1912 : Role, fonction, service pour le mailbox names. (https://fr.wikipedia.org/wiki/SOA_Resource_Record)
+- RFC 1912 : Erreur de configuration & opérationnel DNS. (https://fr.wikipedia.org/wiki/SOA_Resource_Record)
 
 ## Annexe : Utilisation de l'IA dans la réalisation de ce travail
 
