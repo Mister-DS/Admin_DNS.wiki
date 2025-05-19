@@ -1,5 +1,8 @@
 # DNS : Analyse des champs du record SOA et bonnes pratiques
 
+Rédiger par : Dierickx Simon 
+Date de création : 17/05/2025
+
 ## Section 1 : Qu'est-ce que le SOA ?
 
 Le SOA (Start Of Authority) est un type d'enregistrement de ressource qui fournit des informations faisant autorité sur une zone DNS. Il contient des informations importantes sur un domaine dont il est responsable.
