@@ -91,14 +91,53 @@ Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ se
 
 ## Exemple de mauvaises pratiques et leurs conséquences
 
-Problème de synchronisation des serveurs secondaires : 
-Si les valeurs _REFRESH_ et _RETRY_ sont trop élevées, la charge sur les serveurs qui sont esclaves pourrait augmenter, ce qui est problématique [9]. 
+**MNAME avec des adresses IP au lieu de FQDN** [9] 
+- **Exemple :** `MNAME 192.168.1.10` au lieu de `ns1.ephec-ti.be`
+- **Conséquence :** Les serveurs secondaire, ne pourront pas résoudre l'aurotité, il y aura un échec des transferts de zones et une confusion dans la hiérarchie DNS (Ils ne sauront plus qui est le primaire parmis tous les serveurs).
 
-Problèmes de mise en cache négative : 
+**RNAME avec le format email classique**
+- **Exemple :** `admin@ephec-ti.be` à la place de `admin.ephec-ti.be`
+- **Conséquence :** Selon la RFC le format est invalide, les outils de monitoring pourraient ne pas reconnaitre le contact et donc l'impossibilité de joindre l'administrateur lors d'incidents de sécurité.
 
-Tout d'abord c'est quoi la mise en cache négative ? C'est le processus par lequel un serveur DNS mémorise de manière temporaire les réponses comportant des erreurs afin d'éviter de répéter inutilement des requêtes vouées à l'échec [8]. RFC 2308 [8] : la durée est déterminée par le minimum entre le champ MINIMUM du SOA et le TTL de SOA lui même.
+**SERIAL jamais incrémenté**
+- **Exemple :** Garder le SERIAL 2025010101 durant des mois malgré les modifications
+- **Conséquence :** Les serveurs ne détectent pas de changement et se pense synchronisé. Les changements ne sont pas appliqués et les zones sont désynchronisées, il existe donc des incohérences DNS permanentes.
 
-Revenons au problème, le souci de la mise en cache négative, est que les enregistrements supprimés du DNS mettent beaucoup de temps à revenir à un état fonctionnel [8]. Il n'existe pas de moyen pour vider ce cache. 
+**REFRESH trop élevé pour une zone dynamique**
+- **Exemple :** `REFRESH 604800 (7 jours)` pour un site d'e-commerce
+- **Conséquence :** Les changements d'IP metteront une semaine à se propager, la perte de client est fortement envisageable du à la durée trop longue et donc la perte de revenu également.  
+
+**RETRY trop court**
+- **Exemple :** `RETRY 60 (1 minute)` avec un `REFESH 3600 (1 heure)`
+- **Conséquence :** En cas de panne sur le serveur primaire, les serveurs secondaires vont envoyé des requêtes constantes toutes les minutes et vont donc surchargé le réseau.
+
+**EXPIRE trop court également**
+- **Exemple :** `EXPIRE 86400 (24h)` au lieu de 41 jours
+- **Conséquence :** Si le serveur primaire tombe en panne durant 24 heures, le domaine deviendra complètement innacessible.
+
+**MINIMUM TTL trop élevé**
+- **Exemple :** `MINIMUM TTL 604800 (7 jours)`
+- **Conséquence :** Un enregistrement peut être supprimé par une erreur d'inaccessibilité durant 7 jours sans avoir de moyen pour vider la cache.
+
+La mise en cache négative, c'est le processus par lequel un serveur DNS mémorise temporairement des réponses d'erreur pour éviter de répéter des requêtes qui n'aboutiront pas.  La durée est déterminée par le minimum entre le champ `MINIMUM` du SOA et le `TTL` du SOA lui-même.
+
+## Section sur la sécurité :
+
+### Quelles sont les différentes menaces pour le DNS : 
+
+**DNS Spoofing [10] :** C'est une attaque qui est de type `Man in the Middle` c'est à dire que l'attaquant intercepte un message et à la place de renvoyé le message, il introduit un virus, ou autre chose et c'est le fait de renvoyé une fausse réponse à une requête. 
+
+--> Pour se protéger, il faut mettre à jour les serveurs DNS , configurer le DNS pour qu'il résolve directement les noms des machines, limiter le cache et le vérifier, ne pas baser de systèmes d'authentifications par le nom de domaine.
+
+**ID Spoofing [11]:** Le but de cette attaque est de s'insérer entre le client et son résolveur. l'attaquant va alors envoyé une fausse réponse DNS en redirigeant le client sur des sites malveillants. Pour celà, l'attquant doit juste intercepté le champ `ID` dans l'entête de la requête. Après ça, il pourra envoyé des réponses falcifiée au client en se faisant passer pour le résolveur.
+
+--> Pour se protéger, il suffit d'utilise des `ID` non prédictibles et d'utiliser un mécanisme de vérification d'authenticité des informations contenues dans le Record DNS grâce au DNSSEC.
+
+**Cache Poisoning [11]:** L'attaque de cache poisoning consiste à injecter de fausses informations sur le résolveur directement. Comme les résolveurs utilisent des caches d'informations, pour économiser sur le trafic, pouvoir compromettre les informations dans la cache, permet d'amplifier l'attaque car ça ne va pas atteindre qu'un seul client mais potentiellement plusieurs.
+
+--> Pour se protéger contre cette attaque, il faut s'assurer que le résolveur ne répondent qu'aux requêtes de clients internes, garder le logiciel à jours pour combler les failles de sécurité. Mettre en place, un système pour vérifier l'authenticité des informations dans le RECORD (DNSSEC)
+
+### La liaison au SOA dans toutes ses attaques : 
 
 ## Section Bonus : 
 
@@ -147,8 +186,6 @@ En conclusion, le SOA est vraiment très utile dans notre zone DNS, car il perme
 
 - [5] RÉSEAUX IP EUROPÉENS (RIPE). (1994). *Recommended values to be used in the SOA Resource Record*. Document technique RIPE-203. RIPE Network Coordination Centre. https://www.ripe.net/publications/docs/ripe-203/
 
-### Bibliographie RFC : 
-
 - [6] MOCKAPETRIS, P. (1987). *Domain names - implementation and specification*. RFC 1035. Internet Engineering Task Force. https://www.ietf.org/rfc/rfc1035.txt
 
 - [7] ELZ, R. et BUSH, R. (1997). *Clarifications to the DNS Specification*. RFC 2181. Internet Engineering Task Force. https://datatracker.ietf.org/doc/html/rfc2181
@@ -156,6 +193,12 @@ En conclusion, le SOA est vraiment très utile dans notre zone DNS, car il perme
 - [8] ANDREWS, M. et al. (1998). *Negative Caching of DNS Queries (DNS NCACHE)*. RFC 2308. Internet Engineering Task Force. https://datatracker.ietf.org/doc/html/rfc2308
 
 - [9] BARR, D. (1996). *Common DNS Operational and Configuration Errors*. RFC 1912. Internet Engineering Task Force. https://datatracker.ietf.org/doc/html/rfc1912
+
+- [10] VALGASU (2001) *Le DNS Spoofing : Comment ça marche et comment se protéger ?* SecuriteInfo.com. 
+https://www.securiteinfo.com/attaques/hacking/dnsspoofing.shtml
+
+- [11] V. Van Den Schriek (----) *Menaces contre le DNS* Ephec.
+https://epheclln.github.io/admin-II/th%C3%A9orie/5.2.%20Menaces%20contre%20le%20DNS.html
 
 ## Annexe : Utilisation de l'IA dans la réalisation de ce travail
 
