@@ -175,6 +175,7 @@ C'est quoi un clé TSIG [12] :
 Une clé TSIG est une form d'authentification pour les mise à jours dynamique des bases de données DNS. Cette clé, décrite dans le RFC 2845 ([Link](https://datatracker.ietf.org/doc/html/rfc2845)) utilise un [secret partagé](https://fr.wikipedia.org/wiki/Secret_partag%C3%A9) et une fonction de [hachage cryptographique](https://fr.wikipedia.org/wiki/Fonction_de_hachage_cryptographique) unidirectionnelle, pour apporter une forme d'authentification de sécurité.
 
 Voici notre `named.conf` : 
+
 ![image](https://github.com/user-attachments/assets/51a0b0cd-6107-409c-b1e6-9caed96ea9be)
 
 On peut voir sur cette photo que certains éléments de sécurité sont présents. 
