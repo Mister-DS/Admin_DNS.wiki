@@ -2,6 +2,7 @@
 
 Rédigé par : Dierickx Simon 
 Date de création : 17/05/2025
+Modifié le : 22/05/2025
 
 ## Section 1 : Qu'est-ce que le SOA ?
 
@@ -9,7 +10,7 @@ Le SOA (Start Of Authority) est un type d'enregistrement de ressource défini pa
 
 ### Informations fournies par le SOA :
 
-- Adresse mail de l'administrateur [9]
+- Adresse e-mail de l'administrateur [9]
 - Date de la dernière mise à jour du serveur [6]
 - Temps que le serveur doit attendre entre chaque rafraîchissement [5]
 - Et d'autres paramètres critiques pour la gestion de la zone [6]
@@ -25,7 +26,7 @@ En règle générale, le SOA se place en haut d'un fichier de zone, et doit êtr
 | name | example.com | Nom du domaine de la zone DNS concernée  |
 | record type | SOA | Type d'enregistrement DNS (Start of Authority)  |
 | MNAME | ns.primaryserver.com | Serveur DNS primaire faisant autorité pour cette zone  |
-| RNAME | admin.example.com | Email de l'administrateur (notation sans @ : admin@example.com)  |
+| RNAME | admin.example.com | E-mail de l'administrateur (notation sans @ : admin@example.com)  |
 | SERIAL | 1111111111 | Numéro de version incrémenté à chaque modification de la zone  |
 | REFRESH | 86400 | Intervalle en secondes auquel les serveurs secondaires vérifient les mises à jour  |
 | RETRY | 7200 | Intervalle en secondes pour réessayer en cas d'échec de rafraîchissement  |
@@ -34,7 +35,7 @@ En règle générale, le SOA se place en haut d'un fichier de zone, et doit êtr
 
 ## Importance du SOA dans la hiérarchie DNS : 
 
-L'enregistrement SOA est essentiel dans la gestion et la propagation d'un DNS efficace [6]. Il coordonne les transferts de zone entre les différents serveurs DNS [7]. Il garantit également la fiabilité et la cohérence sur tous les réseaux [7]. Pour de bonnes performances et une excellente stabilité de votre infrastructure DNS, une bonne mise en place et compréhension du SOA est indispensable [4].
+L'enregistrement SOA est essentiel dans la gestion et la propagation d'un DNS efficace [6]. Il coordonne les transferts de zone entre les différents serveurs DNS [7]. Il garantit également la fiabilité et la cohérence sur tous les réseaux [7]. Pour de bonnes performances et une excellente stabilité de votre infrastructure DNS, une bonne mise en place et une bonne compréhension du SOA est indispensable [4].
 
 ## Représentation du SOA sur le VPS de l'Ephec : 
 
@@ -44,25 +45,25 @@ Utilisation de la commande `dig SOA l2-10.ephec-ti.be +short` afin d'obtenir l'e
 
 <img width="580" alt="image" src="https://github.com/user-attachments/assets/de47c442-b5b1-4c7b-8391-57a2aa79b22d" />
 
-Utilisation de la commande `dig @8.8.8.8 SOA l2-10.ephec-ti.be` dans le but d'obtenir l'enregistrement SOA mais en utilisant le DNS de Google.
+Utilisation de la commande `dig @8.8.8.8 SOA l2-10.ephec-ti.be` dans le but d'obtenir l'enregistrement SOA en utilisant le DNS de Google.
 
 <img width="929" alt="image" src="https://github.com/user-attachments/assets/df25e391-3a7a-4fca-a39c-3739a1014434" />
 
 Plusieurs informations : 
 
 - `Statut : NOERROR` : indique que la requête a bien abouti.
-- `Query: 1, Answer: 1` : Indique qu'il y a eu 1 requête et 1 réponse.
-- `udp: 512` : Taille des paquets UDP.
+- `Query: 1, Answer: 1` : indique qu'il y a eu 1 requête et 1 réponse.
+- `udp: 512` : taille des paquets UDP.
 - `;; QUESTION SECTION:
-;l2-10.ephec-ti.be. IN SOA` : Questionnement au SOA 
+;l2-10.ephec-ti.be. IN SOA` : questionnement au SOA 
 - `;; ANSWER SECTION:
-l2-10.ephec-ti.be. 3600 IN SOA ns.l2-10.ephec-ti.be. admin.l2-10.ephec-ti.be. 2025040712 3600 1800 604800 86400` : Réponses au SOA. 
+l2-10.ephec-ti.be. 3600 IN SOA ns.l2-10.ephec-ti.be. admin.l2-10.ephec-ti.be. 2025040712 3600 1800 604800 86400` : réponses au SOA. 
 
 On peut également voir l'implémentation du SOA dans notre fichier de zone [4] : 
 
 <img width="513" alt="image" src="https://github.com/user-attachments/assets/d1e08eee-7a0c-4cfd-bc93-1dcaf1fee419" />
 
-## Section 2 : Bonnes Pratiques
+## Section 2 : Bonnes pratiques
 
 ### Pourquoi les bonnes pratiques sont-elles importantes ? 
 
@@ -72,10 +73,10 @@ Tout d'abord, le SOA est un élément essentiel dans notre zone DNS [6]. Une bon
 
 Les bonnes pratiques sont importantes dans différents domaines tels que (utilisé dans le tableau) :
 - **La résilience** : Permet aux services de continuer en cas de panne temporaire [5]
-- **Les performances** : Un SOA bien configuré assure de grandes performances [5] 
+- **Les performances** : Un SOA bien configuré assure de bonnes performances [5] 
 - **La cohérence** : Permet aux potentiels serveurs secondaires de rester synchronisés [7]
 - **La sécurité** : Un SOA bien défini assure une certaine protection contre de potentielles attaques [9]
-- **Le scaling** : Un SOA correctement configuré facilite l'adaptation dans notre infrastructure DNS sans compromettre les performances [4]
+- **Le scaling** : Un SOA correctement configuré facilite l'adaptation de notre infrastructure DNS sans compromettre les performances [4]
 - **La maintenabilité** : Si le SOA est standardisé et bien documenté, cela simplifiera la gestion à long terme [9]
 
 Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ selon les recommandations RIPE [5] :
@@ -137,8 +138,6 @@ La mise en cache négative, c'est le processus par lequel un serveur DNS mémori
 **Cache Poisoning [11]:** L'attaque de cache poisoning consiste à injecter de fausses informations sur le résolveur directement. Comme les résolveurs utilisent des caches d'informations, pour économiser sur le trafic, pouvoir compromettre les informations dans la cache, permet d'amplifier l'attaque car ça ne va pas atteindre qu'un seul client mais potentiellement plusieurs.
 
 --> Pour se protéger contre cette attaque, il faut s'assurer que le résolveur ne répondent qu'aux requêtes de clients internes, garder le logiciel à jours pour combler les failles de sécurité. Mettre en place, un système pour vérifier l'authenticité des informations dans le RECORD (DNSSEC)
-
-## Section en lien avec le cour : 
 
 **SOA et délégation DNS** 
 Référence : https://vvandenschrieck.github.io/syllabus-admin-I/3-couche-applicative/3.2.%20Le%20DNS.html [4]
@@ -292,4 +291,4 @@ Consulté le 22 mai 2025. Disponible : https://fr.wikipedia.org/wiki/TSIG
 
 **Note sur l'utilisation d'outils d'intelligence artificielle :**
 
-*L'outil d'IA Claude [1] a été utilisé pour l'assistance à la structuration du contenu, l'amélioration linguistique et l'analyse de synthèse, conformément aux bonnes pratiques académiques de transparence dans l'usage des technologies d'assistance.*
+*L'outil d'IA Claude [1] a été utilisé pour l'assistance à la structuration du contenu, l'amélioration linguistique et l'analyse de synthèse afin de me proposer de potentielles améliorations.*
