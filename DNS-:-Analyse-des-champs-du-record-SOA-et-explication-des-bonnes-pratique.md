@@ -68,26 +68,27 @@ On peut également voir l'implémentation du SOA dans notre fichier de zone [4] 
 
 Tout d'abord, le SOA est un élément essentiel dans notre zone DNS [6]. Une bonne maîtrise et un SOA bien organisé permettent de garantir la performance, la fiabilité et la sécurité de votre zone DNS [9].
 
-Les bonnes pratiques sont importantes dans différents domaines tels que (utilisé dans le tableau) : 
+## Bonnes pratiques par champ SOA
 
-- **La résilience** : Permet aux services de continuer en cas de panne temporaire [5].
-- **Les performances** : Un SOA bien configuré assure de grandes performances [5]. 
-- **La cohérence** : Permet aux potentiels serveurs secondaires de rester synchronisés [7].
-- **La sécurité** : Un SOA bien défini assure une certaine protection contre de potentielles attaques [9].
-- **Le scaling** : Un SOA correctement configuré facilite l'adaptation dans notre infrastructure DNS sans compromettre les performances [4].
-- **La maintenabilité** : Si le SOA est standardisé et bien documenté, cela simplifiera la gestion à long terme [9].
+Les bonnes pratiques sont importantes dans différents domaines tels que (utilisé dans le tableau) :
+- **La résilience** : Permet aux services de continuer en cas de panne temporaire [5]
+- **Les performances** : Un SOA bien configuré assure de grandes performances [5] 
+- **La cohérence** : Permet aux potentiels serveurs secondaires de rester synchronisés [7]
+- **La sécurité** : Un SOA bien défini assure une certaine protection contre de potentielles attaques [9]
+- **Le scaling** : Un SOA correctement configuré facilite l'adaptation dans notre infrastructure DNS sans compromettre les performances [4]
+- **La maintenabilité** : Si le SOA est standardisé et bien documenté, cela simplifiera la gestion à long terme [9]
 
-Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ selon les recommandations RIPE [5] : 
+Maintenant, nous allons voir les bonnes pratiques par rapport à chaque champ selon les recommandations RIPE [5] :
 
 | Champ | Valeur recommandée | Pourquoi le faire | Exemple concret | Risques si mal configuré |
 |-------|-------------------|-------------------|-----------------|-------------------------|
-| **MNAME** | FQDN du serveur primaire opérationnel [5] | **Sécurité & Maintenabilité** : Identifie clairement l'autorité [9] | `ns1.example.com` plutôt qu'une IP | **Cohérence compromise** : Transferts de zone échouent, confusion hiérarchique |
-| **RNAME** | Format : admin.example.com [9] | **Sécurité** : Contact rapide en cas d'incident [9] | `admin.ephec-ti.be` pour admin@ephec-ti.be | **Sécurité** : Impossible de contacter l'admin lors d'attaques DNS |
-| **SERIAL** | Format : YYYYMMDDnn [5] | **Cohérence** : Assure la synchronisation [7] | `2025052201` (22 mai 2025, v01) | **Cohérence brisée** : Serveurs secondaires ignorent les mises à jour |
-| **REFRESH** | 86400s (zones stables) 3600s (dynamiques) [5] | **Performances & Résilience** : Équilibre charge/fraîcheur [5] | 24h pour zone corporate stable | **Performances** : Trop court = surcharge, trop long = données périmées |
-| **RETRY** | 7200s ou 1/3 du REFRESH [5] | **Résilience** : Récupération après panne [5] | 2h de retry si REFRESH = 6h | **Résilience** : Service dégradé prolongé après incident résolu |
-| **EXPIRE** | 3600000s (≈41 jours) [5] | **Résilience** : Continuité de service [5] | 41 jours de grâce si serveur primaire down | **Résilience** : Perte totale de résolution DNS si trop court |
-| **MINIMUM TTL** | 172800s (48h) zones stables [5] | **Performances & Scaling** : Réduit la charge [8] | 48h de cache pour erreurs NXDOMAIN | **Scaling** : Surcharge due aux requêtes répétées d'enregistrements inexistants |
+| **MNAME** | FQDN du serveur primaire opérationnel et accessible [5] | **Sécurité & Maintenabilité** : Identifie clairement l'autorité et permet les transferts de zone [9] | `ns1.example.com.` plutôt qu'une IP ou nom inexistant | **Cohérence compromise** : Transferts de zone échouent, confusion hiérarchique, serveurs secondaires non synchronisés |
+| **RNAME** | Format DNS : `admin.example.com.` (sans @) [9] | **Sécurité & Maintenabilité** : Contact rapide en cas d'incident critique [9] | `admin.ephec-ti.be.` pour admin@ephec-ti.be | **Sécurité critique** : Impossible de contacter l'admin lors d'attaques DNS ou de pannes |
+| **SERIAL** | Format YYYYMMDDnn incrémentation après chaque modification de fichier obligatoire [5] | **Cohérence absolue** : Assure la synchronisation des serveurs [7] | `2025052201` (22 mai 2025, version 01) | **Cohérence brisée** : Serveurs secondaires ignorent totalement les mises à jour |
+| **REFRESH** | **Zones stables** : 86400s (24h)<br>**Zones dynamiques** : 3600-7200s (1-2h) [5] | **Performances & Résilience** : Équilibre optimal charge/fraîcheur des données [5] | Zone corporate : 24h<br>Zone e-commerce : 2h | **Performances dégradées** : Trop court = surcharge serveur, trop long = données obsolètes |
+| **RETRY** | 7200s (2h) ou 1/3 du REFRESH minimum [5] | **Résilience garantie** : Récupération rapide après incident réseau [5] | Si REFRESH = 6h → RETRY = 2h maximum | **Résilience compromise** : Service DNS dégradé prolongé même après résolution d'incident |
+| **EXPIRE** | **Minimum** : 1209600s (14 jours)<br>**Recommandé** : 3600000s (≈42 jours) [5] | **Résilience ultime** : Continuité de service même si serveur primaire inaccessible [5] | 42 jours de grâce si serveur primaire en panne totale | **Résilience catastrophique** : Perte complète de résolution DNS si serveur primaire down trop longtemps |
+| **MINIMUM TTL** | **Zones stables** : 172800s (48h)<br>**Zones fréquemment mises à jour** : 3600s (1h) [5] | **Performances & Scaling** : Réduit drastiquement la charge serveur [8] | 48h de cache pour réponses NXDOMAIN sur zones stables | **Scaling problématique** : Surcharge due aux requêtes répétées d'enregistrements inexistants |
 
 ## Exemple de mauvaises pratiques et leurs conséquences
 
