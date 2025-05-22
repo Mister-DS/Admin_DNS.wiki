@@ -68,7 +68,7 @@ On peut également voir l'implémentation du SOA dans notre fichier de zone [4] 
 
 Tout d'abord, le SOA est un élément essentiel dans notre zone DNS [6]. Une bonne maîtrise et un SOA bien organisé permettent de garantir la performance, la fiabilité et la sécurité de votre zone DNS [9].
 
-Les bonnes pratiques sont importantes dans différents domaines tels que : 
+Les bonnes pratiques sont importantes dans différents domaines tels que (utilisé dans le tableau) : 
 
 - **La résilience** : Permet aux services de continuer en cas de panne temporaire [5].
 - **Les performances** : Un SOA bien configuré assure de grandes performances [5]. 
@@ -137,7 +137,94 @@ La mise en cache négative, c'est le processus par lequel un serveur DNS mémori
 
 --> Pour se protéger contre cette attaque, il faut s'assurer que le résolveur ne répondent qu'aux requêtes de clients internes, garder le logiciel à jours pour combler les failles de sécurité. Mettre en place, un système pour vérifier l'authenticité des informations dans le RECORD (DNSSEC)
 
-### La liaison au SOA dans toutes ses attaques : 
+## Section en lien avec le cour : 
+
+**SOA et délégation DNS** 
+Référence : https://vvandenschrieck.github.io/syllabus-admin-I/3-couche-applicative/3.2.%20Le%20DNS.html [4]
+
+Le SOA joue un rôle crucial dans la délégation de zones. Lorsqu'un parent dékègue une zone à un sous domaine, certaines interactions souvent critiques se produisent.
+
+**Exemple :** `ephec.be` délègue vers `l2-10.ephec-ti.be`
+
+Que se passe-t-il ? 
+- Le SOA de `ephec.be` contient un enregistrement NS qui pointe vers `ns.l2-10.ephec-ti.be`
+- Le SOA de `ns.l2-10.ephec-ti.be` définit son autorité avec un MNAME : `ns.l2-10.ephec-ti.be`
+- Le SERIAL de notre SOA assure que les changement dans la sous-zone, seront propagés indépendamment de la zone parente.
+
+Quels sont les impacts des valeurs SOA : 
+- REFRESH trop élevé, le changement ne se propagent pas asser rapidement.
+- EXPIRE mal configuré, risque de perte totale d'autorité sir le serveur primaire de la zone devient innacessible.
+
+**SOA et transferts de zone sécurisés**
+référence : https://epheclln.github.io/admin-II/th%C3%A9orie/5.3.%20S%C3%A9curisation%20du%20DNS.html [11]
+
+Le SOA est au coeur de cette sécurisation via la limitation de transfert de zone car il permet la séparation entre les zones publiques et internes. 
+Pour limiter le transfert de zone, on peut entrer de manière spécifique les ip ou la zone qui est autorisé : 
+
+- `allow-transfer { none; };` Refuse tous les transferts
+- `allow-transfer { 
+        192.168.0.0/16;   # Réseau interne complet
+        10.0.0.0/8;       # Réseau privé
+        localhost;        # Machine locale
+    };` Autorise tout le réseau interne
+- `allow-transfer { 
+        key zone-transfer-key;
+    };` Autorise les authentifications par clé TSIG
+
+C'est quoi un clé TSIG [12] : 
+Une clé TSIG est une form d'authentification pour les mise à jours dynamique des bases de données DNS. Cette clé, décrite dans le RFC 2845 ([Link](https://datatracker.ietf.org/doc/html/rfc2845)) utilise un [secret partagé](https://fr.wikipedia.org/wiki/Secret_partag%C3%A9) et une fonction de [hachage cryptographique](https://fr.wikipedia.org/wiki/Fonction_de_hachage_cryptographique) unidirectionnelle, pour apporter une forme d'authentification de sécurité.
+
+Voici notre `named.conf` : 
+![image](https://github.com/user-attachments/assets/51a0b0cd-6107-409c-b1e6-9caed96ea9be)
+
+On peut voir sur cette photo que certains éléments de sécurité sont présents. 
+
+- `DNSSEC` qui est une clé cryptographique asymétrique permettant le chiffrement et la signature. Notre zone peut donc être authentifié sans soucis.
+- `allow-transfer { none }` Qui est un sécurité empêchant les transferts non-autorisés.
+- `/etc/bind/zone/l2-10.zone` Qui prouve l'utilisation et la configuration de bind dans notre zone 
+
+Améliroations possibles (selon claude): 
+
+- `allow-update { none; }` Permet de faire des mises à jours seulement manuellement.
+- `inline-signing yes;` Avoir un DNSSEC automatique et déjà configuré
+
+Voici un bind correctement configuré selon claude : 
+
+`# /etc/named.conf
+options {
+    directory "/var/named";
+    listen-on { 127.0.0.1; 10.0.0.1; };
+    allow-query { localhost; 10.0.0.0/24; };
+    recursion no;
+    version "hidden";
+    rate-limit { responses-per-second 10; };
+    dnssec-validation auto;
+};`
+
+
+**SOA face aux menace DNS**
+Références : https://epheclln.github.io/admin-II/th%C3%A9orie/5.2.%20Menaces%20contre%20le%20DNS.html [11]
+
+Dans le cour 3 menaces sont clairement identifiées auxquelles le SOA doit faire face.
+_Protection contre le DNS spoofing & cache poisoning_
+
+La problématique est que les attaques de type `Man in the middle` tentent d'injecter de fausses informations DNS. Le role du SOA est : 
+- D'incrémenter le SERIAL pour détecter des modifications non autorisées
+- Optimiser la durée de cache des informations potentiellements compromise via un TTL
+- Contacter rapidement l'admin avec un RNAME valide.
+
+_Résistance au attaques DoS_
+
+Pour résister à des attaques de déni de service, c'est à dire rendre un service injoignable dû à un nombre de requêtes gigantesque en peu de temps. 
+- le SOA doit utiliser un REFRESH de 3600secondes afin d'éviter les surcharges sur les serveurs secondaires.
+- Le SOA doit utilisé un EXPIRE prolongé et assurer la continuité de ses services même si le serveur primaire est inaccessible.
+
+_Prévention au DNS Tunneling_
+
+Le DNS tunneling est un moyen d'envoyé de fausses données en utilisant le canal que le DNS utilise pour transférer ses infos en passant les firewall. 
+- Le SOA  doit surveiller les patterns et détecter de potentiels paterns anormaux basé sur le SERIAL.
+- Avoir un contrôle strict sur les entrées et sorties tout en limitant les requêtes selon la configuration de l'autorité.
+
 
 ## Section Bonus : 
 
@@ -174,45 +261,33 @@ Toutes ces données sont organisées de manière hiérarchique et constituent le
 
 En conclusion, le SOA est vraiment très utile dans notre zone DNS, car il permet la communication, la synchronisation entre les serveurs [7], ainsi que la sécurité et la fiabilité [9]. Une bonne compréhension du SOA et la mise en place des bonnes pratiques [5] permet d'avoir de bonnes performances tout en maintenant la stabilité [4].
 
-## Section 3 : Bibliographie 
+[1] ANTHROPIC. (2024). *Claude AI Assistant* (Version 3.7 Sonnet). Intelligence artificielle générative. Anthropic. Consulté le 17 mai 2025. Disponible sur : https://claude.ai
 
-- [1] ANTHROPIC. (2024). *Claude AI Assistant*. Intelligence artificielle. Anthropic. https://claude.ai/
+[2] CLOUDFLARE INC. (2024). *DNS SOA record*. Cloudflare Learning Center. Consulté le 17 mai 2025. Disponible sur : https://www.cloudflare.com/learning/dns/dns-records/dns-soa-record
 
-- [2] CLOUDFLARE. (2024). *DNS SOA record*. Documentation technique. Cloudflare Learning Center. https://www.cloudflare.com/learning/dns/dns-records/dns-soa-record/
+[3] CONTRIBUTEURS WIKIPÉDIA. (2024, 15 mars). *SOA Resource Record*. Dans *Wikipédia, l'encyclopédie libre*. Wikimedia Foundation. Consulté le 17 mai 2025. Disponible sur : https://fr.wikipedia.org/wiki/SOA_Resource_Record
 
-- [3] WIKIPÉDIA. (2024). *SOA Resource Record*. Article encyclopédique. Wikimedia Foundation. https://fr.wikipedia.org/wiki/SOA_Resource_Record
+[4] INTERNET SYSTEMS CONSORTIUM. (2024). *BIND 9 Administrator Reference Manual - Chapter 3: Configuration Reference*. Version 9.20.8. Internet Systems Consortium. Consulté le 17 mai 2025. Disponible sur : https://bind9.readthedocs.io
 
-- [4] INTERNET SYSTEMS CONSORTIUM. (2024). *BIND 9 Administrator Reference Manual*. Documentation technique. Internet Systems Consortium. https://bind9.readthedocs.io/en/v9.20.8/chapter3.html
+[5] RÉSEAUX IP EUROPÉENS (RIPE). (1994). *Recommended values to be used in the SOA Resource Record*. Document technique RIPE-203. RIPE Network Coordination Centre. Consulté le 17 mai 2025. Disponible sur : https://www.ripe.net/publications/docs/ripe-203
 
-- [5] RÉSEAUX IP EUROPÉENS (RIPE). (1994). *Recommended values to be used in the SOA Resource Record*. Document technique RIPE-203. RIPE Network Coordination Centre. https://www.ripe.net/publications/docs/ripe-203/
+[6] MOCKAPETRIS, P. (1987). *Domain names - implementation and specification*. RFC 1035. Internet Engineering Task Force. DOI: 10.17487/RFC1035
 
-- [6] MOCKAPETRIS, P. (1987). *Domain names - implementation and specification*. RFC 1035. Internet Engineering Task Force. https://www.ietf.org/rfc/rfc1035.txt
+[7] ELZ, R. et BUSH, R. (1997). *Clarifications to the DNS Specification*. RFC 2181. Internet Engineering Task Force. DOI: 10.17487/RFC2181
 
-- [7] ELZ, R. et BUSH, R. (1997). *Clarifications to the DNS Specification*. RFC 2181. Internet Engineering Task Force. https://datatracker.ietf.org/doc/html/rfc2181
+[8] ANDREWS, M., HUSTON, G., KARRENBERG, D., MANNING, B. et VIXIE, P. (1998). *Negative Caching of DNS Queries (DNS NCACHE)*. RFC 2308. Internet Engineering Task Force. DOI: 10.17487/RFC2308
 
-- [8] ANDREWS, M. et al. (1998). *Negative Caching of DNS Queries (DNS NCACHE)*. RFC 2308. Internet Engineering Task Force. https://datatracker.ietf.org/doc/html/rfc2308
+[9] BARR, D. (1996). *Common DNS Operational and Configuration Errors*. RFC 1912. Internet Engineering Task Force. DOI: 10.17487/RFC1912
 
-- [9] BARR, D. (1996). *Common DNS Operational and Configuration Errors*. RFC 1912. Internet Engineering Task Force. https://datatracker.ietf.org/doc/html/rfc1912
+[10] VALGASU. (2001). *Le DNS Spoofing : Comment ça marche et comment se protéger ?* SecuriteInfo.com. Consulté le 17 mai 2025. Disponible sur : https://www.securiteinfo.com/attaques/hacking/dnsspoofing.shtml
 
-- [10] VALGASU (2001) *Le DNS Spoofing : Comment ça marche et comment se protéger ?* SecuriteInfo.com. 
-https://www.securiteinfo.com/attaques/hacking/dnsspoofing.shtml
+[11] VAN DEN SCHRIEK, V. (s.d.). *Menaces contre le DNS*. Cours d'Administration Système II. École Pratique des Hautes Études Commerciales (EPHEC). Consulté le 22 mai 2025. Disponible sur : https://epheclln.github.io/admin-II
 
-- [11] V. Van Den Schriek (----) *Menaces contre le DNS* Ephec.
-https://epheclln.github.io/admin-II/th%C3%A9orie/5.2.%20Menaces%20contre%20le%20DNS.html
+[12] Wikipédia, (2001) *TSIG*. 
+Consulté le 22 mai 2025. Disponible : https://fr.wikipedia.org/wiki/TSIG
 
-## Annexe : Utilisation de l'IA dans la réalisation de ce travail
+---
 
-Dans ce travail, j'ai utilisé l'IA claude [1] pour différentes raisons que je vais vous décrire : 
+**Note sur l'utilisation d'outils d'intelligence artificielle :**
 
-#### Structuration du contenu 
-
-- Il m'a aidé dans l'organisation de mes tableaux et des titres github ainsi que la page.
-
-#### Amélioration linguistique
-
-- Il m'a également aidé dans la reformulation de certaines phrases 
-- Correction de la grammaire et de l'orthographe
-
-#### Analyse et synthèse
-
-- Grâce à claude, il m'a permis d'analyser ou corriger ma synthèse afin de proposer de potentielles améliorations.
+*L'outil d'IA Claude [1] a été utilisé pour l'assistance à la structuration du contenu, l'amélioration linguistique et l'analyse de synthèse, conformément aux bonnes pratiques académiques de transparence dans l'usage des technologies d'assistance.*
